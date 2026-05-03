@@ -1,6 +1,9 @@
-package com.example.order_project.general;
+package com.example.api_gateway.utils;
 
 
+
+
+import com.example.api_gateway.constants.Constants;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -8,8 +11,6 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
-import com.example.order_project.constants.Constants;
-
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -50,13 +51,12 @@ public class JwtUtil {
 
     public boolean validateToken(String token) {
         try {
-            Jwts.parser()
-                    .verifyWith(getSigningKey())
+            Jwts.parserBuilder()
+                    .setSigningKey(getSigningKey())
                     .build()
-                    .parseSignedClaims(token);
+                    .parseClaimsJws(token);
 
             return true;
-
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
@@ -71,10 +71,10 @@ public class JwtUtil {
     private Date extractExpiration(String token) {
         return extractAllClaims(token).getExpiration(); // return extractAllClaims(token,Claims::getExpiration);
     }
-    
+
 
     private Claims extractAllClaims(String token) {
-        return Jwts.parser()
+        return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
                 .parseClaimsJws(token)
@@ -82,11 +82,11 @@ public class JwtUtil {
     }
 
     public String extractUserType(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(getSigningKey())
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
                 .build()
-                .parseSignedClaims(token)
-                .getPayload();
+                .parseClaimsJws(token)
+                .getBody();
 
         return claims.get("userType", String.class);
     }
